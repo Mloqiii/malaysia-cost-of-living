@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How fast prices are rising in every Malaysian state, and whether incomes kept up. Built on official DOSM data.">
+<title>Malaysia Cost of Living Explorer</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;--mute:#c9ced6;--s1:#257de0;--s2:#f47230}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0f1012;--surface:#191919;--ink:#efefef;--ink2:#a6a6a6;--grid:#303030;--axis:#474747;--mute:#4a4f57;--s1:#338ced;--s2:#e76624}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 var(--font),system-ui,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+h1,h2,h3,p{margin:0}h1{line-height:1.12;letter-spacing:-.02em;text-wrap:balance}h2{font-size:1.4rem;line-height:1.25;letter-spacing:-.01em}h3{font-size:1rem}
+section{padding:36px 0 0}section>p,.lede{color:var(--ink2);max-width:68ch;margin-top:6px}
+.panel{background:var(--surface);border-radius:var(--r,6px);padding:20px;margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>*{min-width:0}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:0}
+.facts dt{color:var(--ink2);font-size:.9rem;line-height:1.35}.facts dd{margin:2px 0 0;font-size:1.65rem;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
+label{font-size:.9rem;color:var(--ink2)}label>select,label>input:not([type=range]){display:block;margin-top:4px}
+select,input,button{font:inherit;color:var(--ink)}select,input:not([type=range]){background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:8px 10px;min-height:42px;max-width:100%}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--accent);cursor:pointer}
+button{background:var(--accent);color:var(--on-accent,#fff);border:0;border-radius:6px;padding:9px 14px;min-height:42px;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.9rem;color:var(--ink2);margin:0 0 10px;padding:0;list-style:none}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.legend i.line{height:3px;vertical-align:4px;width:16px}
+.bar{display:grid;grid-template-columns:minmax(90px,var(--lab,190px)) 1fr;gap:12px;align-items:center;padding:4px 0;font-size:.95rem;border-radius:4px}
+.bar .t{display:flex;align-items:center;gap:8px;min-width:0}.bar .f{height:16px;border-radius:0 4px 4px 0;min-width:2px;flex:0 0 auto}.bar b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.bar:hover .f{filter:brightness(1.12)}
+.chart{position:relative}.chart svg{display:block;width:100%;overflow:visible;touch-action:pan-y}.chart text{fill:var(--ink2);font-size:12.5px;font-variant-numeric:tabular-nums}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--page);padding:8px 11px;border-radius:6px;font-size:.87rem;line-height:1.45;max-width:270px;opacity:0;transition:opacity .1s}#tip.on{opacity:1}#tip div{display:flex;gap:7px;align-items:center}#tip i{width:12px;height:3px;border-radius:2px;flex:none}
+details{margin-top:14px;font-size:.92rem}summary{cursor:pointer;color:var(--ink2);padding:6px 0}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--grid)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600;color:var(--ink2)}
+.notes{padding-bottom:20px}.notes ul{margin:10px 0 0;padding-left:20px;max-width:74ch}.notes li{margin:6px 0}
+footer{padding:22px 0 40px;color:var(--ink2);font-size:.92rem}a{color:inherit}
+@media(max-width:760px){.two{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.panel{padding:16px}.bar{--lab:120px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--font:"Plus Jakarta Sans";--r:14px;--page:#eef3f3;--accent:#0b5560}
+@media(prefers-color-scheme:dark){:root{--page:#0c1415;--accent:#1c7c8a}}
+header{padding:36px 0 0}h1{font-size:clamp(1.9rem,4.6vw,2.9rem);font-weight:800;max-width:21ch}.lede{font-size:1.06rem;margin-top:12px}
+.bar_{position:sticky;top:0;background:var(--page);z-index:3;padding:14px 0;margin-top:12px}
+.main{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.main .panel{margin-top:0;min-width:0}
+#map{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:14px}
+#map button{aspect-ratio:1;min-height:0;padding:2px;border-radius:8px;font-size:clamp(.62rem,1.5vw,.8rem);line-height:1.25;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#map button b{font-size:1.2em}#map button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.key{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink2);margin-top:14px}.key span{display:flex;gap:2px}.key i{width:26px;height:10px;border-radius:2px}
+.big{font-size:1.35rem;font-weight:700;line-height:1.35;margin:6px 0 14px;text-wrap:balance}
+.div{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;padding:4px 0;font-size:.95rem}
+@media(max-width:760px){.div{grid-template-columns:104px 1fr}.main{grid-template-columns:1fr}.bar_ .controls label{flex:1 1 130px}.bar_ select{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="headline"></h1><p class="lede" id="lede"></p></div></header>
+<main class="wrap">
+<div class="bar_"><div class="controls">
+<label>Period<select id="period"></select></label><label>What you buy<select id="cat"></select></label><label>State<select id="state"></select></label></div></div>
+
+<div class="main">
+<div class="panel"><h2 id="maptitle"></h2><div id="map"></div><div class="key"><b id="kmin"></b><span id="ramp"></span><b id="kmax"></b></div>
+<p style="font-size:.9rem;color:var(--ink2);margin-top:10px">Tiles sit roughly where each state is. Select one to see its detail.</p>
+<details><summary>Show as table</summary><div id="mapt"></div></details></div>
+<div class="panel"><h2 id="stitle"></h2><p class="big" id="rm"></p>
+<label>Amount spent then (RM)<input type="number" id="amount" min="1" value="100" style="width:130px"></label>
+<ul class="legend" style="margin-top:18px"><li><i class="line" style="background:var(--s2)"></i><span id="lname"></span></li><li><i class="line" style="background:var(--mute)"></i>Other states</li></ul>
+<div class="chart" id="trend"></div></div></div>
+
+<section><h2 id="cattitle"></h2><p>Change in price over the chosen period, by type of spending.</p><div class="panel" id="cats"></div></section>
+
+<section><h2 id="inctitle"></h2><p id="incnote"></p>
+<div class="panel"><div id="income"></div><details><summary>Show as table</summary><div id="incomet"></div></details></div></section>
+
+<section><h2>Where prices may be a year from now</h2><p id="fnote"></p>
+<div class="two"><div class="panel"><h3 id="ftitle"></h3><p class="big" id="fbig"></p><p id="frange" style="color:var(--ink2)"></p></div>
+<div class="panel"><h3>Average miss when tested on the past</h3><div id="ferr" style="margin-top:8px"></div></div></div></section>
+
+<section class="notes"><h2>What to keep in mind</h2><ul>
+<li>These figures show how fast prices change, not how high they are. A state with slower rises can still be the more expensive place to live.</li>
+<li>Income is the median monthly household income from the official survey, before adjusting for household size. The survey is not run every year.</li>
+<li>The forecast assumes the recent pace continues. It cannot see policy changes such as a new subsidy or tax.</li></ul></section>
+<footer>Built by Muhammad Luqman. <a href="https://github.com/Mloqiii/malaysia-cost-of-living">Code and method</a>. Data: Department of Statistics Malaysia via <a href="https://open.dosm.gov.my">OpenDOSM</a>, CC BY 4.0.</footer>
+</main>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function h(tag,attrs={},...kids){
+  const svg=['svg','path','line','circle','rect','text','g'].includes(tag);
+  const e=svg?document.createElementNS(NS,tag):document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs))k==='style'?e.style.cssText=v:k.startsWith('on')?e[k]=v:e.setAttribute(k,v);
+  e.append(...kids);return e;
+}
+const num=(v,d=0)=>v.toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1)=>num(v,d)+'%';
+const tip=document.body.appendChild(h('div',{id:'tip',role:'status'}));
+function showTip(x,y,title,rows){
+  tip.replaceChildren(h('strong',{},title),...rows.map(([v,l,c])=>h('div',{},...(c?[h('i',{style:'background:'+c})]:[]),h('b',{},v),l)));
+  tip.classList.add('on');
+  const w=tip.offsetWidth,t=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+'px';
+  tip.style.top=(y-t-12<8?y+18:y-t-12)+'px';
+}
+const hideTip=()=>tip.classList.remove('on');
+function hover(e,title,rows){
+  e.tabIndex=0;
+  e.onpointermove=v=>showTip(v.clientX,v.clientY,title,rows);
+  e.onfocus=()=>{const r=e.getBoundingClientRect();showTip(r.left+r.width/2,r.top,title,rows)};
+  e.onpointerleave=e.onblur=hideTip;return e;
+}
+function table(host,head,rows){
+  const t=h('table',{},h('thead',{},h('tr',{},...head.map(c=>h('th',{scope:'col'},c)))),h('tbody',{},...rows.map(r=>h('tr',{},...r.map(c=>h('td',{},String(c)))))));
+  host.replaceChildren(h('div',{class:'scroll'},t));
+}
+/* items: {label,value,text,note,color} */
+function bars(host,items,max,color){
+  max=max||Math.max(...items.map(i=>i.value));
+  host.replaceChildren(...items.map(i=>{
+    const row=h('div',{class:'bar'},h('span',{},i.label),h('span',{class:'t'},h('span',{class:'f',style:`width:calc((100% - 64px)*${Math.max(0,i.value)/max});background:${i.color||color||'var(--s1)'}`}),h('b',{},i.text)));
+    return i.note?hover(row,i.label,i.note):row;
+  }));
+}
+/* o: {x:[labels],ticks:[indexes],series:[{name,color,values,width,dash,quiet}],fmt,min,max,mark:index,label} */
+function lines(host,o){
+  host._o=o;
+  if(!host._ro){host._ro=new ResizeObserver(()=>lines(host,host._o));host._ro.observe(host)}
+  const W=host.clientWidth,H=o.height||270,L=o.left||48,R=o.right||14,T=12,B=28;
+  if(!W)return;
+  const all=o.series.flatMap(s=>s.values),lo0=o.min??Math.min(...all),hi0=o.max??Math.max(...all);
+  const raw=(hi0-lo0)/4||1,p=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(m=>m*p>=raw)*p;
+  const lo=Math.floor(lo0/step+1e-9)*step,hi=Math.ceil(hi0/step-1e-9)*step,n=o.x.length;
+  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const svg=h('svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':o.label,tabindex:0});
+  for(let v=lo;v<=hi+step/1e6;v+=step)svg.append(h('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:Math.abs(v)<step/1e6?'var(--axis)':'var(--grid)'}),h('text',{x:L-8,y:Y(v)+4,'text-anchor':'end'},o.fmt(v)));
+  const keep=W<(o.ticks.length>5?520:380)?o.ticks.filter((_,i)=>i%2===0):o.ticks;
+  keep.forEach(i=>svg.append(h('text',{x:X(i),y:H-6,'text-anchor':i===0?'start':i===n-1?'end':'middle'},o.x[i])));
+  o.series.forEach(s=>svg.append(h('path',{d:s.values.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(''),fill:'none',stroke:s.color,'stroke-width':s.width||2,'stroke-linejoin':'round','stroke-linecap':'round',...(s.dash?{'stroke-dasharray':'6 4'}:{})})));
+  const loud=o.series.filter(s=>!s.quiet);
+  const dot=(i,s)=>h('circle',{cx:X(i),cy:Y(s.values[i]),r:5,fill:s.color,stroke:'var(--surface)','stroke-width':2});
+  if(o.mark!=null)svg.append(h('line',{x1:X(o.mark),x2:X(o.mark),y1:T,y2:H-B,stroke:'var(--ink2)','stroke-width':1.5,'stroke-dasharray':'6 4'}),dot(o.mark,loud[0]));
+  const cur=svg.appendChild(h('g'));let at=o.mark??n-1;
+  const move=(i,x,y)=>{at=Math.max(0,Math.min(n-1,i));
+    cur.replaceChildren(h('line',{x1:X(at),x2:X(at),y1:T,y2:H-B,stroke:'var(--axis)'}),...loud.map(s=>dot(at,s)));
+    showTip(x,y,(o.xname?o.xname+' ':'')+o.x[at],loud.map(s=>[o.fmt(s.values[at]),s.name,s.color]))};
+  const off=()=>{cur.replaceChildren();hideTip()};
+  const key=()=>{const r=svg.getBoundingClientRect();move(at,r.left+X(at),r.top+T+20)};
+  svg.onpointermove=e=>move(Math.round((e.clientX-svg.getBoundingClientRect().left-L)/(W-L-R)*(n-1)),e.clientX,e.clientY);
+  svg.onpointerleave=svg.onblur=off;svg.onfocus=()=>svg.matches(':focus-visible')&&key();
+  svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();at=Math.max(0,Math.min(n-1,at+d));key()}};
+  host.replaceChildren(svg);
+}
+function fill(select,options){select.replaceChildren(...options.map((o,i)=>h('option',{value:i},o)))}
+const TILE={Perlis:['PLS',1,2],'Pulau Pinang':['PNG',2,1],Kedah:['KDH',2,2],Kelantan:['KTN',2,3],Terengganu:['TRG',2,4],Perak:['PRK',3,2],Pahang:['PHG',3,3],Selangor:['SGR',4,1],'W.P. Kuala Lumpur':['KUL',4,2],'Negeri Sembilan':['NSN',4,3],'W.P. Putrajaya':['PJY',5,2],Melaka:['MLK',5,3],Johor:['JHR',5,4],'W.P. Labuan':['LBN',3,6],Sabah:['SBH',3,7],Sarawak:['SWK',4,6]};
+const RAMP=[['#fde3d3','#191919'],['#fbbd98','#191919'],['#f28a50','#191919'],['#b9490f','#fff'],['#7c2e08','#fff']];
+const nice=s=>s.replace('W.P. ','');
+const T=D.index[D.states[0]][0].length,[sy,sm]=D.start.split('-').map(Number);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const when=i=>{const m=sm-1+i;return MON[m%12]+' '+(sy+Math.floor(m/12))};
+const PERIODS=[['Past year',12],['Past 3 years',36],['Past 5 years',60],['Past 10 years',120],['Since '+when(0),T-1]].filter(p=>p[1]<T);
+fill($('period'),PERIODS.map(p=>p[0]));$('period').value=2;
+fill($('cat'),D.categories);fill($('state'),D.states.map(nice));$('state').value=D.states.indexOf('Selangor');
+const growth=(s,c,from)=>{const v=D.index[s][c];return(v[T-1]/v[from]-1)*100};
+const sign=(v,d=1)=>(v>0?'+':'')+pct(v,d);
+$('ramp').append(...RAMP.map(r=>h('i',{style:'background:'+r[0]})));
+const base=D.states.map(s=>[nice(s),growth(s,0,T-61)]).sort((a,b)=>b[1]-a[1]);
+$('headline').textContent=`Prices rose fastest in ${base[0][0]} and slowest in ${base.at(-1)[0]}`;
+$('lede').textContent=`In the five years to ${when(T-1)}, everyday prices went up ${pct(base[0][1])} in ${base[0][0]} and ${pct(base.at(-1)[1])} in ${base.at(-1)[0]}. Pick a state and a type of spending to see what changed.`;
+function update(){
+  const from=T-1-PERIODS[$('period').value][1],c=+$('cat').value,s=D.states[$('state').value],cat=D.categories[c],what=c?cat.toLowerCase():'all items';
+  const g=D.states.map(n=>[n,growth(n,c,from)]).sort((a,b)=>b[1]-a[1]),hi=g[0][1],lo=g.at(-1)[1];
+  $('maptitle').textContent=`${cat}, ${when(from)} to ${when(T-1)}`;
+  $('kmin').textContent=sign(lo);$('kmax').textContent=sign(hi);
+  // Keep focus on the pressed tile: update buttons in place instead of rebuilding them
+  g.forEach(([n,v])=>{const b=tiles[n],[bg,fg]=RAMP[Math.min(4,Math.floor((v-lo)/(hi-lo||1)*5))];b.style.background=bg;b.style.color=fg;b.setAttribute('aria-pressed',n===s);b.setAttribute('aria-label',`${nice(n)} ${sign(v)}`);b.lastChild.textContent=sign(v);hover(b,nice(n),[[sign(v),what]])});
+  table($('mapt'),['State','Change'],g.map(([n,v])=>[nice(n),sign(v)]));
+  const v=growth(s,c,from),amt=Math.max(0,+$('amount').value||0),rank=g.findIndex(x=>x[0]===s)+1;
+  $('stitle').textContent=nice(s);
+  $('rm').textContent=`What cost RM${num(amt)} in ${when(from)} costs RM${num(amt*(1+v/100),2)} now. That change ranks ${rank} of ${g.length} states, where 1 is the fastest rise.`;
+  $('lname').textContent=nice(s);
+  const rel=n=>D.index[n][c].slice(from).map(x=>(x/D.index[n][c][from]-1)*100),x=Array.from({length:T-from},(_,i)=>when(from+i)),k=(x.length-1)/4;
+  lines($('trend'),{x,ticks:[0,1,2,3,4].map(i=>Math.round(i*k)),series:[...D.states.filter(n=>n!==s).map(n=>({name:nice(n),color:'var(--mute)',width:1,quiet:1,values:rel(n)})),{name:`since ${when(from)}`,color:'var(--s2)',width:2.5,values:rel(s)}],fmt:v=>pct(v,Math.abs(v)<10&&v%1?1:0),label:`Price change in ${nice(s)} compared with other states`});
+  $('cattitle').textContent=`What got more expensive in ${nice(s)}`;
+  const items=D.categories.map((label,i)=>({label,value:growth(s,i,from),i})).sort((a,b)=>b.value-a.value);
+  diverge($('cats'),items.map(i=>({label:i.label,value:i.value,strong:i.i===c})));
+  const f=D.forecast.states[s];
+  $('ftitle').textContent=`${nice(s)}, all items, 12 months from ${when(T-1)}`;
+  $('fbig').textContent=`Around ${sign(f[1])}`;
+  $('frange').textContent=`Likely between ${sign(f[0])} and ${sign(f[2])}. In 8 out of 10 past tests, the real change landed inside a range this wide.`;
+}
+/* Bars either side of zero, so falls and rises share one scale */
+function diverge(host,items,up='var(--s2)',down='var(--s1)'){
+  const lo=Math.min(0,...items.map(i=>i.value)),hi=Math.max(0,...items.map(i=>i.value)),span=hi-lo||1,z=-lo/span;
+  host.replaceChildren(...items.map(i=>{const w=Math.abs(i.value)/span,neg=i.value<0;
+    return h('div',{class:'div'},h('span',{style:i.strong?'font-weight:700':''},i.label),h('span',{style:'display:block;position:relative;height:22px;margin:0 58px 0 '+(lo<0?'58px':'0')},
+      h('span',{style:`position:absolute;top:3px;height:16px;left:${(neg?z-w:z)*100}%;width:max(2px,${w*100}%);background:${neg?down:up};border-radius:${neg?'4px 0 0 4px':'0 4px 4px 0'}`}),
+      h('b',{style:`position:absolute;top:0;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;${neg?`right:${(1-z+w)*100}%;margin-right:7px`:`left:${(z+w)*100}%;margin-left:7px`}`},sign(i.value))))}));
+}
+const tiles={};
+D.states.forEach(n=>{const[code,r,c]=TILE[n];tiles[n]=h('button',{type:'button',style:`grid-row:${r};grid-column:${c}`,onclick:()=>{$('state').value=D.states.indexOf(n);update()}},code,h('b'));});
+$('map').append(...Object.values(tiles));
+['period','cat','state'].forEach(i=>$(i).onchange=update);$('amount').oninput=update;
+const I=D.income,down=I.rows.filter(r=>r.real<0);
+$('inctitle').textContent=down.length?`Household income outpaced prices everywhere except ${down.map(r=>nice(r.state)).join(', ')}`:'Household income outpaced prices in every state';
+$('incnote').textContent=`Growth in median household income from ${I.first} to ${I.last}, after taking out price rises. This section always covers those survey years.`;
+diverge($('income'),I.rows.map(r=>({label:nice(r.state),value:r.real})),'var(--s1)','var(--s2)');
+table($('incomet'),['State',I.first+' income',I.last+' income','Income growth','Price growth','After prices'],I.rows.map(r=>[nice(r.state),'RM'+num(r.from),'RM'+num(r.to),sign(r.income),sign(r.prices),sign(r.real)]));
+const F=D.forecast;
+$('fnote').textContent=`Three simple methods were each tested as if standing in ${F.tests} past months and looking a year ahead. The one that missed by least is used here.`;
+bars($('ferr'),F.errors.map(e=>({label:e.name,value:e.mae,text:num(e.mae,2)+' pts',color:e.name===F.best?'var(--s1)':'var(--mute)'})));
+update();
+</script>
+</body>
+</html>
